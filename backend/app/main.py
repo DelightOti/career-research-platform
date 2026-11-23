@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException
 from app.database import SessionLocal
 from app.models import Company, CompanyResearch
 from app.schemas import CompanyCreate, CompanyResponse, CompanyResearchCreate, CompanyResearchResponse
+from app.services.research_service import generate_company_research
 
 app = FastAPI()
 
@@ -65,6 +66,8 @@ def get_company(company_id: int):
 @app.post("/companies/{company_id}/research")
 def create_research(company_id: int, research: CompanyResearchCreate):
     with SessionLocal() as db:
+
+        # Step 1: Find the company
         company = db.query(Company).filter(
             Company.id == company_id
         ).first()
@@ -75,11 +78,20 @@ def create_research(company_id: int, research: CompanyResearchCreate):
                 detail="Company not found"
             )
 
-        new_research = CompanyResearch(
-            company_id=company_id,
-            topic=research.topic
+        # Step 2: Generate research content
+        generated_content = generate_company_research(
+            company.name,
+            research.topic
         )
 
+        # Step 3: Create a research record
+        new_research = CompanyResearch(
+            company_id=company_id,
+            topic=research.topic,
+            content=generated_content
+        )
+
+        # Step 4: Save it to PostgreSQL
         db.add(new_research)
         db.commit()
         db.refresh(new_research)
@@ -87,7 +99,8 @@ def create_research(company_id: int, research: CompanyResearchCreate):
         return {
             "id": new_research.id,
             "company_id": new_research.company_id,
-            "topic": new_research.topic
+            "topic": new_research.topic,
+            "content": new_research.content
         }
 
 @app.get(
