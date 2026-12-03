@@ -161,9 +161,3 @@ The tests are standalone scripts. Run each one from the `backend` folder with `p
 | `python -m tests.test_gemini` | Gemini API key |
 | `python -m tests.test_grounding` | Gemini API key (uses Google Search grounding) |
 | `python -m tests.test_research_sources` | Internet access and Gemini API key |
-
-## Development and AI assistance
-
-I designed and wrote the application: the API, database models, migrations, source retrieval and research pipeline, and the original tests.
-
-Before publishing, I used an AI coding assistant (Claude Code, by Anthropic) under my direction for a pre-publication review. The assistant found and fixed a bug where the research endpoint failed to save reports, added the regression test `tests/test_research_endpoint.py`, created `.env.example`, and drafted this README. I reviewed and approved those changes.
