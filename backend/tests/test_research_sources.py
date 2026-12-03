@@ -15,4 +15,3 @@ except ServerError as error:
         print("Gemini is temporarily unavailable. Try again later.")
     else:
         raise
-X

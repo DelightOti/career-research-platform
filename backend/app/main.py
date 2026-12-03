@@ -1,3 +1,5 @@
+import json
+
 from fastapi import FastAPI, HTTPException
 from app.database import SessionLocal
 from app.models import Company, CompanyResearch
@@ -79,16 +81,19 @@ def create_research(company_id: int, research: CompanyResearchCreate):
             )
 
         # Step 2: Generate research content
-        generated_content = generate_company_research(
+        # Returns {"content": <report text>, "sources": [<url>, ...]}
+        research_result = generate_company_research(
             company.name,
             research.topic
         )
 
         # Step 3: Create a research record
+        # The sources column is Text, so the URL list is stored as a JSON array.
         new_research = CompanyResearch(
             company_id=company_id,
             topic=research.topic,
-            content=generated_content
+            content=research_result["content"],
+            sources=json.dumps(research_result["sources"])
         )
 
         # Step 4: Save it to PostgreSQL
@@ -100,7 +105,8 @@ def create_research(company_id: int, research: CompanyResearchCreate):
             "id": new_research.id,
             "company_id": new_research.company_id,
             "topic": new_research.topic,
-            "content": new_research.content
+            "content": new_research.content,
+            "sources": research_result["sources"]
         }
 
 @app.get(
